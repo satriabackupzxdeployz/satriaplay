@@ -6,6 +6,12 @@ Flutter Android client recoded and rebranded from the latest public `omnifyproje
 
 The Android `applicationId`, Gradle `namespace`, and Kotlin `MainActivity` package are all `com.satria.play`.
 
+## Firebase and FCM (Android)
+
+The Android Firebase client configuration is registered for `com.satria.play`. The app initializes Firebase Messaging, requests notification permission, subscribes to the `satriaplay_news` topic, displays foreground notification text in an in-app banner, and lets Android display notification messages while backgrounded. Send test messages to that topic from the Firebase Console.
+
+Only `android/app/google-services.json` (client configuration) belongs in the app. **Never package or commit a Firebase Admin service-account JSON/private key**: it can send messages and must stay on a trusted backend/secret store. If a service-account key has been shared outside a trusted secret manager, revoke that key in Google Cloud IAM and issue a replacement only for a server that actually needs Admin SDK access. No Firebase Admin sender/backend is deployed by this Android client.
+
 ## API integration
 
 Uses the public API at `https://anime.haidarxd.my.id`. Its root response documents no-key access (100 req/min). The app sends no `X-App-Id`, Firebase token, or API key.

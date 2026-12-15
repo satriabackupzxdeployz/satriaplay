@@ -44,7 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Signing material (never commit)
+# Signing material and Firebase Admin credentials (never commit)
+**/*firebase-adminsdk*.json
+**/service-account*.json
 *.jks
 *.keystore
 key.properties

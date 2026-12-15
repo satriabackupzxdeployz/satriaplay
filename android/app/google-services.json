@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "707474466567",
+    "firebase_url": "https://satriaplay-f73c2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "satriaplay-f73c2",
+    "storage_bucket": "satriaplay-f73c2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707474466567:android:15e5c43cf1540dfa3f87a2",
+        "android_client_info": {
+          "package_name": "com.satria.play"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "707474466567-i7p33k6m93v54mnoqpib1uanfn8b0eg9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-i8rcmKPh9TUlQvUYx3CO-AmQdhYgWPY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "707474466567-i7p33k6m93v54mnoqpib1uanfn8b0eg9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

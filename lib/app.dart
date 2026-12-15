@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'widgets/satria_loading.dart';
+import 'push_notifications.dart';
 import 'widgets/filter_sheets.dart' show AnimeFiltersSheet, MovieFiltersSheet;
 
 const _api = 'https://anime.haidarxd.my.id';
@@ -34,7 +35,7 @@ List<Json> _catalog(dynamic input) {
 }
 Future<dynamic> _get(String path,[Map<String,dynamic>? query]) async => _data((await _dio.get(path,queryParameters:query)).data);
 
-class SatriaPlayApp extends StatelessWidget { const SatriaPlayApp({super.key}); @override Widget build(BuildContext context)=>MaterialApp(title:'SatriaPlay',debugShowCheckedModeBanner:false,theme:ThemeData.dark(useMaterial3:true).copyWith(scaffoldBackgroundColor:_bg,colorScheme:ColorScheme.fromSeed(seedColor:_blue,brightness:Brightness.dark),cardColor:const Color(0xff171b27)),home:const LibraryShell()); }
+class SatriaPlayApp extends StatelessWidget { const SatriaPlayApp({super.key}); @override Widget build(BuildContext context)=>MaterialApp(title:'SatriaPlay',debugShowCheckedModeBanner:false,theme:ThemeData.dark(useMaterial3:true).copyWith(scaffoldBackgroundColor:_bg,colorScheme:ColorScheme.fromSeed(seedColor:_blue,brightness:Brightness.dark),cardColor:const Color(0xff171b27)),scaffoldMessengerKey:rootScaffoldMessengerKey,home:const LibraryShell()); }
 class LibraryShell extends StatefulWidget { const LibraryShell({super.key}); @override State<LibraryShell> createState()=>_LibraryShellState(); }
 class _LibraryShellState extends State<LibraryShell> { int tab=0; @override Widget build(BuildContext context)=>Scaffold(body:IndexedStack(index:tab,children:const [CatalogPage(kind:0),CatalogPage(kind:1),CatalogPage(kind:2),CatalogPage(kind:3),CatalogPage(kind:4)]),bottomNavigationBar:NavigationBar(backgroundColor:const Color(0xff10131c),indicatorColor:_blue.withOpacity(.24),selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.auto_awesome_outlined),selectedIcon:Icon(Icons.auto_awesome),label:'Anime'),NavigationDestination(icon:Icon(Icons.movie_outlined),selectedIcon:Icon(Icons.movie),label:'Film'),NavigationDestination(icon:Icon(Icons.menu_book_outlined),selectedIcon:Icon(Icons.menu_book),label:'Komik'),NavigationDestination(icon:Icon(Icons.live_tv_outlined),selectedIcon:Icon(Icons.live_tv),label:'Live TV'),NavigationDestination(icon:Icon(Icons.grid_view_outlined),selectedIcon:Icon(Icons.grid_view),label:'Semua')])); }
 
