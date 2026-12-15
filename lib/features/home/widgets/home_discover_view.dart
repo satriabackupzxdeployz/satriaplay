@@ -11,7 +11,6 @@ import '../../../core/network/network_status_provider.dart';
 import '../../../core/theme/omnime_colors.dart';
 import '../../../core/widgets/omnime_refresh_pill.dart';
 import '../../../core/widgets/omnime_shimmer.dart';
-import '../../catalog/haidar_catalog_screen.dart';
 import '../../detail/anime_detail_screen.dart';
 import '../../donghua/donghua_catalog_screen.dart';
 import '../../latest/latest_episodes_screen.dart';
