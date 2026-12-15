@@ -472,6 +472,11 @@ Future<StreamServerOption?> showStreamServerSheet(
                   }),
                 ),
               ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: const Text('Tutup'),
+              ),
             ],
           ),
         ),

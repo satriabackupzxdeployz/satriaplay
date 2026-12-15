@@ -856,7 +856,7 @@ void main() {
     expect(find.text('Ketuk lanjut untuk melanjutkan unduhan'), findsOneWidget);
 
     // Open Hapus Semua confirmation sheet and confirm clear
-    await tester.tap(find.text('Hapus Semua'));
+    await tester.tap(find.text('Bersihkan'));
     await tester.pumpAndSettle();
     expect(find.text('Hapus Semua Unduhan?'), findsOneWidget);
     await tester.tap(find.text('Ya, Hapus Semua'));
@@ -1247,7 +1247,7 @@ void main() {
     await tester.tap(find.text('CDN 1'));
     await tester.pumpAndSettle();
     expect(find.text('Pilih Server Stream'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.text('Tutup'));
     await tester.pumpAndSettle();
 
     // Open Overlay / Kecepatan Putar
