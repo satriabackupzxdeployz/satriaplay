@@ -44,9 +44,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Signing material and Firebase Admin credentials (never commit)
-**/*firebase-adminsdk*.json
-**/service-account*.json
+# Signing material (never commit)
 *.jks
 *.keystore
 key.properties
@@ -56,6 +54,8 @@ local.properties
 .env
 .env.*
 *.env
+.firebase/
+firebase-debug.log
 firestore-debug.log
 ui-debug.log
 .flutter-plugins

@@ -1,0 +1,452 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Omnime - Firebase project: omnime-7a477)
+// ===============================================================
+//
+// Strictly per-user ownership under /users/{uid}. All other paths
+// are denied by default.
+//
+// 1. Collection: users
+//    Document ID: {uid} (must match request.auth.uid)
+//    Fields:
+//      - uid: string (required, immutable, must equal {uid})
+//      - displayName: string (required, 0..120 chars)
+//      - email: string (required, auth-token-bound: matches request.auth.token.email if present, else ''; unchanged email allowed on partial updates)
+//      - photoUrl: string | null (optional/nullable, strict https:// URL with no whitespace, <= 2048 chars)
+//      - provider: string (required, immutable on update, allowlist: ['google', 'google.com'])
+//      - totalWatchMinutes: int (optional on create; if provided must be 0 on create; non-removable once set; monotonic update delta 0..+1440; 0..100000000)
+//      - watchedCount: int (optional on create; if provided must be 0 on create; non-removable once set; monotonic update delta 0..+10; 0..1000000)
+//      - createdAt: timestamp (optional on initial merge-create; if provided on create must equal request.time; immutable once set)
+//      - updatedAt: timestamp (required, must equal request.time / FieldValue.serverTimestamp())
+//
+// 2. Collection: users/{uid}/saved
+//    Document ID: {animeId}
+//    Fields:
+//      - id: string (required, immutable, must equal {animeId}, 1..200 chars)
+//      - title: string (required, 1..300 chars)
+//      - posterUrl: string | null (optional/nullable, strict https:// URL with no whitespace, <= 2048 chars)
+//      - type: string (required, 1..50 chars)
+//      - status: string (required, 1..50 chars)
+//      - rating: string | null (optional/nullable, 0..20 chars)
+//      - genres: list<string> (required, <= 20 items, each 1..64 chars)
+//      - views: int (required, 0..2000000000)
+//      - currentEpisode: int | null (optional/nullable, 0..100000)
+//      - savedAt: timestamp (required, must equal request.time / FieldValue.serverTimestamp())
+//
+// 3. Collection: users/{uid}/watch_progress
+//    Document ID: {animeId}
+//    Fields:
+//      - animeId: string (required, immutable, must equal {animeId}, 1..200 chars)
+//      - title: string (required, 1..300 chars)
+//      - posterUrl: string | null (optional/nullable, strict https:// URL with no whitespace, <= 2048 chars)
+//      - bannerUrl: string | null (optional/nullable, strict https:// URL with no whitespace, <= 2048 chars)
+//      - episodeNumber: int (required, 0..100000)
+//      - episodeLabel: string (required, 1..100 chars)
+//      - positionSeconds: int (required, 0..86400, must be <= durationSeconds)
+//      - durationSeconds: int (required, 1..86400)
+//      - updatedAt: timestamp (required, must equal request.time / FieldValue.serverTimestamp())
+//
+// 4. Collection: users/{uid}/watch_history
+//    Document ID: {entryId} (1..200 chars)
+//    Fields:
+//      - animeId: string (required, immutable on update, 1..200 chars)
+//      - title: string (required, 1..300 chars)
+//      - posterUrl: string | null (optional/nullable, strict https:// URL with no whitespace, <= 2048 chars)
+//      - episodeNumber: int (required, immutable on update, 0..100000)
+//      - episodeLabel: string (required, 1..100 chars)
+//      - watchedMinutes: int (required, 0..1440)
+//      - watchedAt: timestamp (required, must equal request.time / FieldValue.serverTimestamp())
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path scoped by userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field matches the authenticated user on create
+    function uidUnchanged(userId) {
+      return ('uid' in request.resource.data) &&
+             request.resource.data.uid is string &&
+             request.resource.data.uid == userId &&
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field cannot be modified on update
+    function uidNotModified() {
+      return ('uid' in resource.data) &&
+             ('uid' in request.resource.data) &&
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate that a timestamp matches the server request clock (FieldValue.serverTimestamp())
+    function isServerTimestamp(val) {
+      return val is timestamp && val == request.time;
+    }
+
+    // Enforce server timestamp on createdAt when provided at document creation
+    function hasValidCreatedAtOnCreate(data) {
+      return !('createdAt' in data) || isServerTimestamp(data.createdAt);
+    }
+
+    // Ensure createdAt cannot be altered or deleted once set, and if added later must use server time
+    function createdAtNotModified() {
+      return (!('createdAt' in resource.data) &&
+              (!('createdAt' in request.resource.data) ||
+               isServerTimestamp(request.resource.data.createdAt))) ||
+             (('createdAt' in resource.data) &&
+              ('createdAt' in request.resource.data) &&
+              request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // Ensure an optional field cannot be deleted once populated
+    function fieldNotRemoved(field) {
+      return !(field in resource.data) || (field in request.resource.data);
+    }
+
+    // Validate required fields exist in the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (disallow arbitrary extraneous fields)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields were not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate bounded string
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    // Validate optional/nullable bounded string
+    function isValidNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate strict HTTPS URL (no cleartext http://, no whitespace, length-bounded)
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             url.matches('^https://[^\\s]+$');
+    }
+
+    // Validate optional/nullable strict HTTPS URL
+    function isValidNullableUrl(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidUrl(data[field]);
+    }
+
+    // Validate email format (allows empty string if provider omits email)
+    function isValidEmailOrEmpty(email) {
+      return email is string &&
+             (email == '' ||
+              (email.size() <= 320 &&
+               email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')));
+    }
+
+    // Bind email to the authenticated Firebase Auth token claim when present
+    function isValidAuthEmail(email) {
+      return isValidEmailOrEmpty(email) &&
+             (('email' in request.auth.token && request.auth.token.email is string)
+               ? email == request.auth.token.email
+               : email == '');
+    }
+
+    // Allow unchanged email on partial updates (e.g. counter-only batches),
+    // otherwise require matching the authenticated Firebase Auth token email
+    function isValidAuthEmailOnUpdate(data) {
+      return isValidEmailOrEmpty(data.email) &&
+             (('email' in resource.data && data.email == resource.data.email) ||
+              isValidAuthEmail(data.email));
+    }
+
+    // Enforce initial counters start at 0 on document creation (if provided)
+    function hasValidInitialCounters(data) {
+      return (!('totalWatchMinutes' in data) ||
+              (data.totalWatchMinutes is int && data.totalWatchMinutes == 0)) &&
+             (!('watchedCount' in data) ||
+              (data.watchedCount is int && data.watchedCount == 0));
+    }
+
+    // Enforce monotonic, bounded per-update counter increments on update
+    function hasValidCounterDeltas() {
+      return (!('totalWatchMinutes' in request.resource.data) ||
+              (request.resource.data.totalWatchMinutes is int &&
+               request.resource.data.totalWatchMinutes >= resource.data.get('totalWatchMinutes', 0) &&
+               request.resource.data.totalWatchMinutes <= resource.data.get('totalWatchMinutes', 0) + 1440)) &&
+             (!('watchedCount' in request.resource.data) ||
+              (request.resource.data.watchedCount is int &&
+               request.resource.data.watchedCount >= resource.data.get('watchedCount', 0) &&
+               request.resource.data.watchedCount <= resource.data.get('watchedCount', 0) + 10));
+    }
+
+    // Validate non-negative bounded integer
+    function isValidNonNegInt(val, maxVal) {
+      return val is int && val >= 0 && val <= maxVal;
+    }
+
+    // Validate strictly positive bounded integer
+    function isValidPosInt(val, maxVal) {
+      return val is int && val > 0 && val <= maxVal;
+    }
+
+    // Validate optional/nullable non-negative bounded integer
+    function isValidNullableNonNegInt(data, field, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidNonNegInt(data[field], maxVal);
+    }
+
+    // Validate an element of a genres list if present at idx
+    function isValidGenreAt(genres, idx) {
+      return genres.size() <= idx ||
+             isValidString(genres[idx], 1, 64);
+    }
+
+    // Deeply inspect every element of genres list (capped at 20 items)
+    function isValidGenresList(genres) {
+      return genres is list &&
+             genres.size() <= 20 &&
+             isValidGenreAt(genres, 0) && isValidGenreAt(genres, 1) &&
+             isValidGenreAt(genres, 2) && isValidGenreAt(genres, 3) &&
+             isValidGenreAt(genres, 4) && isValidGenreAt(genres, 5) &&
+             isValidGenreAt(genres, 6) && isValidGenreAt(genres, 7) &&
+             isValidGenreAt(genres, 8) && isValidGenreAt(genres, 9) &&
+             isValidGenreAt(genres, 10) && isValidGenreAt(genres, 11) &&
+             isValidGenreAt(genres, 12) && isValidGenreAt(genres, 13) &&
+             isValidGenreAt(genres, 14) && isValidGenreAt(genres, 15) &&
+             isValidGenreAt(genres, 16) && isValidGenreAt(genres, 17) &&
+             isValidGenreAt(genres, 18) && isValidGenreAt(genres, 19);
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields([
+               'uid',
+               'displayName',
+               'email',
+               'photoUrl',
+               'provider',
+               'totalWatchMinutes',
+               'watchedCount',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'uid',
+               'displayName',
+               'email',
+               'provider',
+               'updatedAt'
+             ]) &&
+             data.uid is string && data.uid == uid &&
+             isValidString(data.displayName, 0, 120) &&
+             isValidEmailOrEmpty(data.email) &&
+             isValidNullableUrl(data, 'photoUrl') &&
+             data.provider is string && data.provider in ['google', 'google.com'] &&
+             (!('totalWatchMinutes' in data) || isValidNonNegInt(data.totalWatchMinutes, 100000000)) &&
+             (!('watchedCount' in data) || isValidNonNegInt(data.watchedCount, 1000000)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             isServerTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedAnime(data, animeId) {
+      return hasOnlyAllowedFields([
+               'id',
+               'title',
+               'posterUrl',
+               'type',
+               'status',
+               'rating',
+               'genres',
+               'views',
+               'currentEpisode',
+               'savedAt'
+             ]) &&
+             hasRequiredFields([
+               'id',
+               'title',
+               'type',
+               'status',
+               'genres',
+               'views',
+               'savedAt'
+             ]) &&
+             isValidString(data.id, 1, 200) &&
+             data.id == animeId &&
+             isValidString(data.title, 1, 300) &&
+             isValidNullableUrl(data, 'posterUrl') &&
+             isValidString(data.type, 1, 50) &&
+             isValidString(data.status, 1, 50) &&
+             isValidNullableString(data, 'rating', 0, 20) &&
+             isValidGenresList(data.genres) &&
+             isValidNonNegInt(data.views, 2000000000) &&
+             isValidNullableNonNegInt(data, 'currentEpisode', 100000) &&
+             isServerTimestamp(data.savedAt);
+    }
+
+    function isValidWatchProgress(data, animeId) {
+      return hasOnlyAllowedFields([
+               'animeId',
+               'title',
+               'posterUrl',
+               'bannerUrl',
+               'episodeNumber',
+               'episodeLabel',
+               'positionSeconds',
+               'durationSeconds',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'animeId',
+               'title',
+               'episodeNumber',
+               'episodeLabel',
+               'positionSeconds',
+               'durationSeconds',
+               'updatedAt'
+             ]) &&
+             isValidString(data.animeId, 1, 200) &&
+             data.animeId == animeId &&
+             isValidString(data.title, 1, 300) &&
+             isValidNullableUrl(data, 'posterUrl') &&
+             isValidNullableUrl(data, 'bannerUrl') &&
+             isValidNonNegInt(data.episodeNumber, 100000) &&
+             isValidString(data.episodeLabel, 1, 100) &&
+             isValidNonNegInt(data.positionSeconds, 86400) &&
+             isValidPosInt(data.durationSeconds, 86400) &&
+             data.positionSeconds <= data.durationSeconds &&
+             isServerTimestamp(data.updatedAt);
+    }
+
+    function isValidWatchHistory(data, entryId) {
+      return isValidString(entryId, 1, 200) &&
+             hasOnlyAllowedFields([
+               'animeId',
+               'title',
+               'posterUrl',
+               'episodeNumber',
+               'episodeLabel',
+               'watchedMinutes',
+               'watchedAt'
+             ]) &&
+             hasRequiredFields([
+               'animeId',
+               'title',
+               'episodeNumber',
+               'episodeLabel',
+               'watchedMinutes',
+               'watchedAt'
+             ]) &&
+             isValidString(data.animeId, 1, 200) &&
+             isValidString(data.title, 1, 300) &&
+             isValidNullableUrl(data, 'posterUrl') &&
+             isValidNonNegInt(data.episodeNumber, 100000) &&
+             isValidString(data.episodeLabel, 1, 100) &&
+             isValidNonNegInt(data.watchedMinutes, 1440) &&
+             isServerTimestamp(data.watchedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User Profile Document (contains PII such as email; strictly owner-only)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid) &&
+                       uidUnchanged(uid) &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       isValidAuthEmail(request.resource.data.email) &&
+                       hasValidInitialCounters(request.resource.data) &&
+                       hasValidCreatedAtOnCreate(request.resource.data);
+
+      allow update: if isOwner(uid) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid', 'provider']) &&
+                       createdAtNotModified() &&
+                       fieldNotRemoved('totalWatchMinutes') &&
+                       fieldNotRemoved('watchedCount') &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       isValidAuthEmailOnUpdate(request.resource.data) &&
+                       hasValidCounterDeltas();
+
+      allow delete: if false;
+
+      // Bookmarked / Saved Anime
+      match /saved/{animeId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidSavedAnime(request.resource.data, animeId);
+
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['id']) &&
+                         isValidSavedAnime(request.resource.data, animeId);
+
+        allow delete: if isOwner(uid);
+      }
+
+      // Continue-Watching In-Progress Items
+      match /watch_progress/{animeId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidWatchProgress(request.resource.data, animeId);
+
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['animeId']) &&
+                         isValidWatchProgress(request.resource.data, animeId);
+
+        allow delete: if isOwner(uid);
+      }
+
+      // Completed Watch History Entries
+      match /watch_history/{entryId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidWatchHistory(request.resource.data, entryId);
+
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['animeId', 'episodeNumber']) &&
+                         isValidWatchHistory(request.resource.data, entryId);
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default Deny: Reject all access to any unspecified collection or document
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

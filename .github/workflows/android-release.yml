@@ -3,7 +3,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, omnify-ui-restored]
     tags: ['v*']
 
 permissions:
