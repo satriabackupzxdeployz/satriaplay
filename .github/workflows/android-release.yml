@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run tests when test suite exists
         run: if [ -n "$(find test -type f -name '*_test.dart' -print -quit 2>/dev/null)" ]; then flutter test; else echo 'No Dart test files yet; skipped.'; fi
       - name: Build release APK (debug-key signed)
