@@ -9,6 +9,9 @@ import 'core/services/system_notification_service.dart';
 import 'core/theme/omnime_theme.dart';
 import 'core/widgets/network_security_shield.dart';
 import 'core/widgets/omnime_offline_banner.dart';
+import 'features/auth/onboarding_login_screen.dart';
+import 'features/auth/onboarding_slide_screen.dart';
+import 'features/auth/welcome_splash_screen.dart';
 import 'features/catalog/catalog_filter_screen.dart';
 import 'features/detail/anime_detail_screen.dart';
 import 'features/donghua/donghua_catalog_screen.dart';
@@ -43,9 +46,30 @@ final RouteObserver<ModalRoute<void>> omnimeRouteObserver =
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/onboarding',
     observers: <NavigatorObserver>[omnimeRouteObserver],
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        pageBuilder: (context, state) => _fadePage(
+          state: state,
+          child: const OnboardingLoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/slide',
+        pageBuilder: (context, state) => _fadePage(
+          state: state,
+          child: const OnboardingSlideScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/welcome',
+        pageBuilder: (context, state) => _fadePage(
+          state: state,
+          child: const WelcomeSplashScreen(),
+        ),
+      ),
       GoRoute(
         path: '/home',
         pageBuilder: (context, state) => _fadePage(

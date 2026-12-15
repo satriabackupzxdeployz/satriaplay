@@ -90,7 +90,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Masuk ke Omnime'), findsOneWidget);
+    expect(find.text('Masuk ke SatriaPlay'), findsOneWidget);
     expect(find.text('Masuk dengan Google'), findsOneWidget);
     expect(find.text('Dev Mode (Lewati Login)'), findsNothing);
   });
@@ -134,7 +134,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Geser untuk mulai'), findsOneWidget);
-    expect(find.text('Welcome to Omnime'), findsNothing);
+    expect(find.text('Welcome to SatriaPlay'), findsNothing);
 
     // Full swipe to the right edge smoothly locks in and enters Welcome.
     await tester.drag(
@@ -145,7 +145,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(find.text('Welcome to Omnime'), findsOneWidget);
+    expect(find.text('Welcome to SatriaPlay'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 2600));
     await tester.pumpAndSettle();
@@ -398,7 +398,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Anime Movie'), findsOneWidget);
-    expect(find.text('50+ film layar lebar · Sub Indo'), findsOneWidget);
+    expect(find.text('50+ anime movie · Sub Indo'), findsOneWidget);
     expect(find.text('Semua'), findsOneWidget);
     expect(find.text('Action'), findsOneWidget);
     expect(find.text('Drama'), findsOneWidget);
@@ -442,7 +442,7 @@ void main() {
 
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
-    expect(find.text('50+ film layar lebar · Sub Indo'), findsOneWidget);
+    expect(find.text('50+ anime movie · Sub Indo'), findsOneWidget);
   });
 
   testWidgets('NotificationsView renders Figcraft 09 Notifikasi, filters & marks read',
@@ -831,7 +831,7 @@ void main() {
 
     // Empty initial state (real 0 MB) and no Live Update preview banner
     expect(find.text('Daftar Unduhan'), findsOneWidget);
-    expect(find.text('PENYIMPANAN OFFLINE'), findsOneWidget);
+    expect(find.text('Penyimpanan HP'), findsOneWidget);
     expect(find.text('0 MB terpakai'), findsOneWidget);
     expect(find.text('Belum Ada Episode Diunduh'), findsOneWidget);
     expect(find.text('Live Update Notif Android Aktif'), findsNothing);
@@ -918,6 +918,8 @@ void main() {
       final partFile = File(
         '${tempRoot.path}/omnime_downloads/yowaki-max/yowaki-max_ep_1.part',
       );
+      await partFile.parent.create(recursive: true);
+      await partFile.writeAsString('partial-download');
       expect(partFile.existsSync(), isTrue);
 
       await notifier.removeItem('yowaki-max_ep_1');
@@ -1224,6 +1226,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Portrait 08 + Skip Intro 08e (since position=88s inside intro window 50..135s)
     expect(find.textContaining('Episode 12'), findsWidgets);
@@ -1338,7 +1341,7 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           await Future<void>.delayed(const Duration(milliseconds: 20));
-          if (options.path == '/anime/detail') {
+          if (options.path == '/anime/detail/goblin-test') {
             detailHits += 1;
             return handler.resolve(
               Response<dynamic>(
@@ -1360,7 +1363,7 @@ void main() {
               ),
             );
           }
-          if (options.path == '/anime/episode') {
+          if (options.path == '/anime/stream/goblin-test-ep-10') {
             streamHits += 1;
             return handler.resolve(
               Response<dynamic>(
@@ -2163,7 +2166,7 @@ void main() {
     await tester.tap(find.text('Keluar dari Akun'));
     await tester.pumpAndSettle();
     expect(find.byType(OmnimeGlassSheetFrame), findsOneWidget);
-    expect(find.text('Keluar dari Omnime?'), findsOneWidget);
+    expect(find.text('Keluar dari SatriaPlay?'), findsOneWidget);
     await tester.tap(find.text('Tutup'));
     await tester.pumpAndSettle();
   });
@@ -2346,7 +2349,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('VPN & Proxy Terdeteksi'), findsOneWidget);
+    expect(find.text('Matikan VPN dan proxy dulu'), findsOneWidget);
     expect(find.text('VPN / Tunnel Aktif'), findsOneWidget);
     expect(find.text('Proxy Aktif'), findsOneWidget);
     expect(find.text('Periksa Ulang'), findsOneWidget);
@@ -2355,7 +2358,7 @@ void main() {
     NetworkSecurityService.setTestOverride(NetworkSecurityStatus.safe);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('VPN & Proxy Terdeteksi'), findsNothing);
+    expect(find.text('Matikan VPN dan proxy dulu'), findsNothing);
 
     // 2. Dispatching 'open' PiP action (from Android System PiP Zoom or Notification 'Buka')
     //    expands FloatingPipOverlay directly back into StreamPlayerScreen instead of staying on Home

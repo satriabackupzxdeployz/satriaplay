@@ -57,7 +57,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       final notifier = _offlineBannerCountNotifier;
       if (notifier != null) {
         Future.microtask(() {
-          if (notifier.state > 0) {
+          if (notifier.mounted && notifier.state > 0) {
             notifier.state = notifier.state - 1;
           }
         });
