@@ -1,0 +1,37 @@
+# Copy this file to `.github/workflows/fcm-notify.yml` in your fork,
+# then add two Repository Secrets in GitHub Settings -> Secrets and variables -> Actions:
+#   1. OMNIFY_API_KEY                (your API key from @omnifylabs1_bot)
+#   2. FIREBASE_SERVICE_ACCOUNT_JSON (contents of your Firebase Service Account JSON)
+
+name: FCM Episode Release Notifier
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore seen episodes cache
+        uses: actions/cache@v4
+        with:
+          path: .fcm-seen.json
+          key: fcm-seen-${{ github.run_id }}
+          restore-keys: |
+            fcm-seen-
+
+      - name: Check latest episodes and send FCM push
+        env:
+          OMNIFY_API_KEY: ${{ secrets.OMNIFY_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          OMNIFY_BASE_URL: https://api.omnifylabs.sbs
+          FCM_TOPIC: satriaplay_news
+        run: node docs/fcm-notifier/notify.mjs
