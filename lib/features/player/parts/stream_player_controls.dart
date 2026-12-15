@@ -505,6 +505,42 @@ extension _StreamPlayerControls on _StreamPlayerScreenState {
     }
   }
 
+  Future<void> _openServerSheet() async {
+    final data = _activeStreamData;
+    final servers = data?.servers ?? const <StreamServerOption>[];
+    if (data == null || servers.isEmpty) return;
+    HapticFeedback.lightImpact();
+    final selected = await showStreamServerSheet(
+      context,
+      servers: servers,
+      currentServerId: _currentServer().id,
+    );
+    if (selected == null || !mounted || selected.id == _selectedServerId) return;
+    final previousId = _selectedServerId;
+    _mutate(() {
+      _selectedServerId = selected.id;
+      _streamErrorMessage = null;
+      _isSwitchingResolution = true;
+    });
+    final switched = data.isDemoFallback
+        ? true
+        : await _bindStreamData(data, forceReload: true, seamlessHotSwap: true);
+    if (!mounted) return;
+    _mutate(() {
+      _isSwitchingResolution = false;
+      if (!switched) _selectedServerId = previousId;
+    });
+    if (!switched) {
+      showOmnimeToast(
+        context,
+        message: 'Server tidak merespons',
+        subtitle: 'Pemutaran tetap memakai server sebelumnya.',
+        icon: LucideIcons.circle_alert,
+        tone: OmnimeToastTone.warning,
+      );
+    }
+  }
+
   Future<void> _openSpeedSheet() async {
     HapticFeedback.lightImpact();
     final chosen = await showPlaybackSpeedSheet(

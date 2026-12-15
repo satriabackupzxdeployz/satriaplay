@@ -398,7 +398,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Anime Movie'), findsOneWidget);
-    expect(find.text('50+ anime movie · Sub Indo'), findsOneWidget);
+    expect(find.text('50+ film anime · Sub Indo'), findsOneWidget);
     expect(find.text('Semua'), findsOneWidget);
     expect(find.text('Action'), findsOneWidget);
     expect(find.text('Drama'), findsOneWidget);
@@ -437,12 +437,12 @@ void main() {
     await tester.tap(find.text('Sci-Fi'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 film Sci-Fi · Sub Indo'), findsOneWidget);
+    expect(find.text('1 film anime Sci-Fi · Sub Indo'), findsOneWidget);
     expect(find.text('AKIRA'), findsOneWidget);
 
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
-    expect(find.text('50+ anime movie · Sub Indo'), findsOneWidget);
+    expect(find.text('50+ film anime · Sub Indo'), findsOneWidget);
   });
 
   testWidgets('NotificationsView renders Figcraft 09 Notifikasi, filters & marks read',
@@ -851,7 +851,7 @@ void main() {
         .togglePause('steel-ball-run_ep_13');
     await tester.pumpAndSettle();
 
-    expect(find.text('ANTREAN BERJALAN (1)'), findsOneWidget);
+    expect(find.text('Sedang Diunduh (1)'), findsOneWidget);
     expect(find.text('Steel Ball Run · Episode 13'), findsOneWidget);
     expect(find.text('Ketuk lanjut untuk melanjutkan unduhan'), findsOneWidget);
 
@@ -1247,7 +1247,7 @@ void main() {
     await tester.tap(find.text('CDN 1'));
     await tester.pumpAndSettle();
     expect(find.text('Pilih Server Stream'), findsOneWidget);
-    await tester.tap(find.text('Tutup'));
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     // Open Overlay / Kecepatan Putar
@@ -2350,9 +2350,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Matikan VPN dan proxy dulu'), findsOneWidget);
-    expect(find.text('VPN / Tunnel Aktif'), findsOneWidget);
-    expect(find.text('Proxy Aktif'), findsOneWidget);
-    expect(find.text('Periksa Ulang'), findsOneWidget);
+    expect(find.text('VPN sedang aktif'), findsOneWidget);
+    expect(find.text('Proxy Wi-Fi sedang aktif'), findsOneWidget);
+    expect(find.text('Coba Lagi'), findsOneWidget);
 
     // Clear override -> shield disappears cleanly
     NetworkSecurityService.setTestOverride(NetworkSecurityStatus.safe);

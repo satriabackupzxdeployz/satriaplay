@@ -345,6 +345,21 @@ extension _StreamPlayerStage on _StreamPlayerScreenState {
                         ),
                       ],
                       const SizedBox(width: 6),
+                      if (!isLandscape &&
+                          (_activeStreamData?.servers.isNotEmpty ?? false)) ...[
+                        StagePillButton(
+                          onTap: _openServerSheet,
+                          child: Text(
+                            _currentServer().shortLabel,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
                       StagePillButton(
                         onTap: _openSpeedSheet,
                         child: Text(

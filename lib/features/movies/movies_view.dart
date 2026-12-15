@@ -220,7 +220,7 @@ class _MoviesViewState extends ConsumerState<MoviesView> {
     required List<AnimeItem> filteredItems,
   }) {
     final catalog = catalogAsync.valueOrNull;
-    const noun = 'anime movie';
+    const noun = 'film anime';
     if (catalogAsync.isLoading && !_manualRefreshing) {
       return 'Memuat katalog $noun...';
     }
