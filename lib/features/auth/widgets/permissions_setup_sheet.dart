@@ -18,7 +18,7 @@ const String kOmnimePermissionsPromptedKey = 'omnime_permissions_prompted_v1';
 Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
   bool granted = false;
 
-  await showSatriaPlayGlassSheet<void>(
+  await showOmnimeGlassSheet<void>(
     context: context,
     builder: (sheetContext) {
       bool busy = false;
@@ -30,9 +30,9 @@ Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SatriaPlayGlassSheetGrabber(),
+                const OmnimeGlassSheetGrabber(),
                 const SizedBox(height: 12),
-                SatriaPlayGlassSheetHeader(
+                OmnimeGlassSheetHeader(
                   title: 'Izin Notifikasi & Penyimpanan',
                   subtitle:
                       'Aktifkan izin agar rilis anime baru & unduhan offline berjalan otomatis.',
@@ -88,7 +88,7 @@ Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
                                     final prefs =
                                         await SharedPreferences.getInstance();
                                     await prefs.setBool(
-                                      kSatriaPlayPermissionsPromptedKey,
+                                      kOmnimePermissionsPromptedKey,
                                       true,
                                     );
                                   } catch (_) {}
@@ -99,7 +99,7 @@ Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
                           style: OutlinedButton.styleFrom(
                             backgroundColor:
                                 Colors.white.withValues(alpha: 0.06),
-                            foregroundColor: SatriaPlayColors.textPrimary,
+                            foregroundColor: OmnimeColors.textPrimary,
                             side: BorderSide(
                               color: Colors.white.withValues(alpha: 0.12),
                             ),
@@ -143,7 +143,7 @@ Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
                                     final prefs =
                                         await SharedPreferences.getInstance();
                                     await prefs.setBool(
-                                      kSatriaPlayPermissionsPromptedKey,
+                                      kOmnimePermissionsPromptedKey,
                                       true,
                                     );
                                   } catch (_) {}
@@ -152,7 +152,7 @@ Future<bool> showPostLoginPermissionsSheet(BuildContext context) async {
                                   }
                                 },
                           style: FilledButton.styleFrom(
-                            backgroundColor: SatriaPlayColors.primaryBlue,
+                            backgroundColor: OmnimeColors.primaryBlue,
                             foregroundColor: Colors.white,
                             shape: const StadiumBorder(),
                           ),

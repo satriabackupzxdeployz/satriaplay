@@ -378,7 +378,7 @@ abstract final class NotificationTraySync {
 
   static Future<String?> resolveBannerUrl(
     OmnifyRepository repo,
-    SatriaPlayNotificationItem item,
+    OmnimeNotificationItem item,
   ) async {
     final existingBanner = item.animeItem?.bannerUrl?.trim();
     if (existingBanner != null && existingBanner.isNotEmpty) {
@@ -399,7 +399,7 @@ abstract final class NotificationTraySync {
 
   static Future<void> syncUnseenToday({
     required OmnifyRepository repo,
-    required List<SatriaPlayNotificationItem> items,
+    required List<OmnimeNotificationItem> items,
     required bool reminderEnabled,
     int maxPerBurst = 2,
   }) async {

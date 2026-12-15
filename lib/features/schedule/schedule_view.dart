@@ -311,7 +311,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                 const Text(
                                   'Jadwal Tayang',
                                   style: TextStyle(
-                                    color: SatriaPlayColors.textPrimary,
+                                    color: OmnimeColors.textPrimary,
                                     fontSize: 26,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.5,
@@ -324,7 +324,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: SatriaPlayColors.textMuted,
+                                    color: OmnimeColors.textMuted,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -339,7 +339,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                               vertical: 7,
                             ),
                             decoration: BoxDecoration(
-                              color: SatriaPlayColors.surfaceCard,
+                              color: OmnimeColors.surfaceCard,
                               borderRadius: BorderRadius.circular(9999),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.09),
@@ -393,12 +393,12 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                   height: 58,
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? SatriaPlayColors.primaryBlue
-                                        : SatriaPlayColors.surfaceCard,
+                                        ? OmnimeColors.primaryBlue
+                                        : OmnimeColors.surfaceCard,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
                                       color: isSelected
-                                          ? SatriaPlayColors.primaryBlue
+                                          ? OmnimeColors.primaryBlue
                                           : Colors.white.withValues(
                                               alpha: 0.08,
                                             ),
@@ -406,7 +406,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                     boxShadow: isSelected
                                         ? [
                                             BoxShadow(
-                                              color: SatriaPlayColors.primaryBlue
+                                              color: OmnimeColors.primaryBlue
                                                   .withValues(alpha: 0.35),
                                               blurRadius: 14,
                                               offset: const Offset(0, 4),
@@ -427,7 +427,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                               ? Colors.white.withValues(
                                                   alpha: 0.88,
                                                 )
-                                              : SatriaPlayColors.textMuted,
+                                              : OmnimeColors.textMuted,
                                           fontSize: 11,
                                           fontWeight: isSelected
                                               ? FontWeight.w600
@@ -441,7 +441,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                                         style: TextStyle(
                                           color: isSelected
                                               ? Colors.white
-                                              : SatriaPlayColors.textPrimary,
+                                              : OmnimeColors.textPrimary,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
                                           height: 1.1,
@@ -461,7 +461,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                   // 3. Animated Body (Skeleton / Error / Empty / Flagship + Time Buckets)
                   if (showBodySkeleton)
                     const SliverToBoxAdapter(
-                      child: SatriaPlayScheduleBodySkeleton(),
+                      child: OmnimeScheduleBodySkeleton(),
                     )
                   else if (resolvedGroup == null && dayAsync.hasError)
                     SliverToBoxAdapter(
@@ -512,7 +512,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
         ),
 
         // Floating iOS 26 Liquid Glass Pull-to-Refresh Pill
-        SatriaPlayRefreshGlassPill(
+        OmnimeRefreshGlassPill(
           pullOffsetListenable: _pullOffset,
           triggerOffset: _refreshTriggerOffset,
           isRefreshing: _manualRefreshing,
@@ -549,7 +549,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: SatriaPlayColors.textPrimary,
+                          color: OmnimeColors.textPrimary,
                           fontSize: 17.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.25,
@@ -560,7 +560,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                     Text(
                       'Paling banyak ditonton hari ini',
                       style: TextStyle(
-                        color: SatriaPlayColors.textMuted,
+                        color: OmnimeColors.textMuted,
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
                       ),
@@ -613,7 +613,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                       child: Text(
                         bucket.title,
                         style: const TextStyle(
-                          color: SatriaPlayColors.textPrimary,
+                          color: OmnimeColors.textPrimary,
                           fontSize: 17.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.25,
@@ -624,7 +624,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                     Text(
                       bucket.rangeLabel,
                       style: const TextStyle(
-                        color: SatriaPlayColors.textMuted,
+                        color: OmnimeColors.textMuted,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w400,
                       ),
@@ -634,7 +634,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
-                    color: SatriaPlayColors.surfaceCard,
+                    color: OmnimeColors.surfaceCard,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.07),

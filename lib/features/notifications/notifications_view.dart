@@ -171,7 +171,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     }
   }
 
-  void _handleTapNotification(SatriaPlayNotificationItem item) {
+  void _handleTapNotification(OmnimeNotificationItem item) {
     HapticFeedback.lightImpact();
     ref.read(notificationReadIdsProvider.notifier).markRead(item.id);
 
@@ -191,7 +191,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     }
   }
 
-  void _handleMarkAllRead(List<SatriaPlayNotificationItem> items) {
+  void _handleMarkAllRead(List<OmnimeNotificationItem> items) {
     final unreadIds =
         items.where((e) => e.isUnread).map((e) => e.id).toList(growable: false);
     if (unreadIds.isEmpty) return;
@@ -200,17 +200,17 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     ref.read(notificationReadIdsProvider.notifier).markAllRead(unreadIds);
     unawaited(SystemNotificationService.cancelAll());
 
-    showSatriaPlayToast(
+    showOmnimeToast(
       context,
       message: 'Semua notifikasi ditandai dibaca',
       icon: LucideIcons.check_check,
-      tone: SatriaPlayToastTone.success,
+      tone: OmnimeToastTone.success,
     );
   }
 
   Future<void> _handleToggleReminder(
     bool nextValue,
-    List<SatriaPlayNotificationItem> items,
+    List<OmnimeNotificationItem> items,
   ) async {
     HapticFeedback.selectionClick();
 
@@ -218,11 +218,11 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
       await ref.read(releaseReminderEnabledProvider.notifier).setEnabled(false);
       await SystemNotificationService.cancelAll();
       if (!mounted) return;
-      showSatriaPlayToast(
+      showOmnimeToast(
         context,
         message: 'Pengingat rilis episode dimatikan',
         icon: LucideIcons.bell_off,
-        tone: SatriaPlayToastTone.info,
+        tone: OmnimeToastTone.info,
       );
       return;
     }
@@ -233,12 +233,12 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     if (!granted) {
       await ref.read(releaseReminderEnabledProvider.notifier).setEnabled(false);
       if (!mounted) return;
-      showSatriaPlayToast(
+      showOmnimeToast(
         context,
         message: 'Izin notifikasi HP belum diaktifkan',
         subtitle: 'Aktifkan izin notifikasi Omnime di Pengaturan Android.',
         icon: LucideIcons.bell_off,
-        tone: SatriaPlayToastTone.warning,
+        tone: OmnimeToastTone.warning,
       );
       return;
     }
@@ -246,7 +246,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     await ref.read(releaseReminderEnabledProvider.notifier).setEnabled(true);
 
     // Send a real Android heads-up status bar notification for the latest item
-    final latestItem = items.cast<SatriaPlayNotificationItem?>().firstWhere(
+    final latestItem = items.cast<OmnimeNotificationItem?>().firstWhere(
           (e) => e != null && e.isToday,
           orElse: () => items.isNotEmpty ? items.first : null,
         );
@@ -272,12 +272,12 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     }
 
     if (!mounted) return;
-    showSatriaPlayToast(
+    showOmnimeToast(
       context,
       message: 'Pengingat rilis episode aktif',
       subtitle: 'Notifikasi episode baru akan muncul di bar atas HP.',
       icon: LucideIcons.bell_ring,
-      tone: SatriaPlayToastTone.accent,
+      tone: OmnimeToastTone.accent,
     );
   }
 
@@ -340,7 +340,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                 // Body content / Skeleton / Empty state
                 if (!feedAsync.hasValue && feedAsync.isLoading)
                   const SliverToBoxAdapter(
-                    child: SatriaPlayNotificationsBodySkeleton(),
+                    child: OmnimeNotificationsBodySkeleton(),
                   )
                 else if (filteredItems.isEmpty)
                   SliverToBoxAdapter(
@@ -369,7 +369,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                                 const Text(
                                   'Hari Ini',
                                   style: TextStyle(
-                                    color: SatriaPlayColors.textPrimary,
+                                    color: OmnimeColors.textPrimary,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
@@ -382,8 +382,8 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                                       : 'Semua sudah dibaca',
                                   style: TextStyle(
                                     color: todayUnreadCount > 0
-                                        ? SatriaPlayColors.accentBlue
-                                        : SatriaPlayColors.textMuted,
+                                        ? OmnimeColors.accentBlue
+                                        : OmnimeColors.textMuted,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     height: 16 / 12,
@@ -413,7 +413,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                             const Text(
                               'Kemarin & Sebelumnya',
                               style: TextStyle(
-                                color: SatriaPlayColors.textPrimary,
+                                color: OmnimeColors.textPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.2,
@@ -464,9 +464,9 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                       end: Alignment.bottomCenter,
                       stops: const [0.0, 0.76, 1.0],
                       colors: [
-                        SatriaPlayColors.obsidian.withValues(alpha: 0.98),
-                        SatriaPlayColors.obsidian.withValues(alpha: 0.92),
-                        SatriaPlayColors.obsidian.withValues(alpha: 0.0),
+                        OmnimeColors.obsidian.withValues(alpha: 0.98),
+                        OmnimeColors.obsidian.withValues(alpha: 0.92),
+                        OmnimeColors.obsidian.withValues(alpha: 0.0),
                       ],
                     ),
                   ),
@@ -488,7 +488,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                     const Text(
                       'Notifikasi',
                       style: TextStyle(
-                        color: SatriaPlayColors.textPrimary,
+                        color: OmnimeColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
@@ -506,7 +506,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                           'Tandai dibaca',
                           style: TextStyle(
                             color: totalUnreadAll > 0
-                                ? SatriaPlayColors.accentBlue
+                                ? OmnimeColors.accentBlue
                                 : const Color(0xFF6B758A),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -521,7 +521,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
             ),
 
             // iOS 26 Liquid Glass Pull-to-Refresh Pill
-            SatriaPlayRefreshGlassPill(
+            OmnimeRefreshGlassPill(
               pullOffsetListenable: _pullOffset,
               triggerOffset: _refreshTriggerOffset,
               isRefreshing: _manualRefreshing,
@@ -552,7 +552,7 @@ class _NotificationFilterCapsule extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: SatriaPlayColors.surfaceCard,
+        color: OmnimeColors.surfaceCard,
         borderRadius: BorderRadius.circular(9999),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.08),
@@ -572,7 +572,7 @@ class _NotificationFilterCapsule extends StatelessWidget {
                 width: slotWidth,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: SatriaPlayColors.primaryBlue,
+                    color: OmnimeColors.primaryBlue,
                     borderRadius: BorderRadius.circular(9999),
                   ),
                 ),
@@ -591,8 +591,8 @@ class _NotificationFilterCapsule extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: active
-                                ? SatriaPlayColors.textPrimary
-                                : SatriaPlayColors.textMuted,
+                                ? OmnimeColors.textPrimary
+                                : OmnimeColors.textMuted,
                             fontSize: 12,
                             fontWeight:
                                 active ? FontWeight.w600 : FontWeight.w500,
@@ -620,9 +620,9 @@ class _GroupedNotificationCard extends StatelessWidget {
     required this.onTapItem,
   });
 
-  final List<SatriaPlayNotificationItem> items;
+  final List<OmnimeNotificationItem> items;
   final bool isTodayGroup;
-  final ValueChanged<SatriaPlayNotificationItem> onTapItem;
+  final ValueChanged<OmnimeNotificationItem> onTapItem;
 
   @override
   Widget build(BuildContext context) {
@@ -633,7 +633,7 @@ class _GroupedNotificationCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: SatriaPlayColors.surfaceCard,
+        color: OmnimeColors.surfaceCard,
         borderRadius: BorderRadius.circular(18),
       ),
       foregroundDecoration: BoxDecoration(
@@ -670,8 +670,8 @@ class _GroupedNotificationCard extends StatelessWidget {
                           fit: StackFit.expand,
                           children: [
                             ColoredBox(
-                              color: SatriaPlayColors.surfaceElevated,
-                              child: SatriaPlayArtwork(
+                              color: OmnimeColors.surfaceElevated,
+                              child: OmnimeArtwork(
                                 imageUrl: item.posterUrl,
                                 assetPath: item.assetPoster,
                                 fit: BoxFit.cover,
@@ -685,13 +685,13 @@ class _GroupedNotificationCard extends StatelessWidget {
                                     end: Alignment.centerRight,
                                     stops: const [0.0, 0.45, 0.80, 1.0],
                                     colors: [
-                                      SatriaPlayColors.surfaceCard
+                                      OmnimeColors.surfaceCard
                                           .withValues(alpha: 0.0),
-                                      SatriaPlayColors.surfaceCard
+                                      OmnimeColors.surfaceCard
                                           .withValues(alpha: 0.50),
-                                      SatriaPlayColors.surfaceCard
+                                      OmnimeColors.surfaceCard
                                           .withValues(alpha: 0.92),
-                                      SatriaPlayColors.surfaceCard,
+                                      OmnimeColors.surfaceCard,
                                     ],
                                   ),
                                 ),
@@ -716,7 +716,7 @@ class _GroupedNotificationCard extends StatelessWidget {
                                       width: 7,
                                       height: 7,
                                       decoration: const BoxDecoration(
-                                        color: SatriaPlayColors.primaryBlue,
+                                        color: OmnimeColors.primaryBlue,
                                         shape: BoxShape.circle,
                                       ),
                                     ),
@@ -729,7 +729,7 @@ class _GroupedNotificationCard extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: item.isUnread
-                                            ? SatriaPlayColors.textPrimary
+                                            ? OmnimeColors.textPrimary
                                             : const Color(0xFFD6DCE8),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
@@ -747,7 +747,7 @@ class _GroupedNotificationCard extends StatelessWidget {
                                 style: TextStyle(
                                   color: isTodayGroup
                                       ? const Color(0xFFB8C0D0)
-                                      : SatriaPlayColors.textMuted,
+                                      : OmnimeColors.textMuted,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w400,
                                   height: 16 / 12,
@@ -760,9 +760,9 @@ class _GroupedNotificationCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: timeIsBlue
-                                      ? SatriaPlayColors.accentBlue
+                                      ? OmnimeColors.accentBlue
                                       : (isTodayGroup
-                                          ? SatriaPlayColors.textMuted
+                                          ? OmnimeColors.textMuted
                                           : const Color(0xFF6B758A)),
                                   fontSize: 11,
                                   fontWeight: isTodayGroup
@@ -784,8 +784,8 @@ class _GroupedNotificationCard extends StatelessWidget {
                           margin: const EdgeInsets.only(right: 14),
                           decoration: BoxDecoration(
                             color: highlightPlay
-                                ? SatriaPlayColors.primaryBlue
-                                : SatriaPlayColors.surfaceElevated,
+                                ? OmnimeColors.primaryBlue
+                                : OmnimeColors.surfaceElevated,
                             shape: BoxShape.circle,
                             border: highlightPlay
                                 ? null
@@ -794,7 +794,7 @@ class _GroupedNotificationCard extends StatelessWidget {
                                   ),
                           ),
                           child: const Center(
-                            child: SatriaPlayPlayIcon(size: 9.5),
+                            child: OmnimePlayIcon(size: 9.5),
                           ),
                         )
                       else
@@ -804,7 +804,7 @@ class _GroupedNotificationCard extends StatelessWidget {
                             '›',
                             style: TextStyle(
                               color: isTodayGroup
-                                  ? SatriaPlayColors.textMuted
+                                  ? OmnimeColors.textMuted
                                   : const Color(0xFF6B758A),
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -849,7 +849,7 @@ class _ReleaseReminderToggleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: SatriaPlayColors.surfaceCard,
+          color: OmnimeColors.surfaceCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.08),
@@ -864,7 +864,7 @@ class _ReleaseReminderToggleCard extends StatelessWidget {
                   Text(
                     'Pengingat Rilis Episode',
                     style: TextStyle(
-                      color: SatriaPlayColors.textPrimary,
+                      color: OmnimeColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       height: 17 / 13.5,
@@ -874,7 +874,7 @@ class _ReleaseReminderToggleCard extends StatelessWidget {
                   Text(
                     'Kirim notifikasi saat anime tersimpan tayang',
                     style: TextStyle(
-                      color: SatriaPlayColors.textMuted,
+                      color: OmnimeColors.textMuted,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w400,
                       height: 15 / 11.5,
@@ -893,7 +893,7 @@ class _ReleaseReminderToggleCard extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: enabled
-                    ? SatriaPlayColors.primaryBlue
+                    ? OmnimeColors.primaryBlue
                     : const Color(0xFF262C3E),
                 borderRadius: BorderRadius.circular(9999),
               ),
@@ -944,7 +944,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
         decoration: BoxDecoration(
-          color: SatriaPlayColors.surfaceCard,
+          color: OmnimeColors.surfaceCard,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.08),
@@ -957,7 +957,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: SatriaPlayColors.surfaceElevated,
+                color: OmnimeColors.surfaceElevated,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.08),
@@ -966,7 +966,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
               child: const Icon(
                 LucideIcons.bell,
                 size: 22,
-                color: SatriaPlayColors.accentBlue,
+                color: OmnimeColors.accentBlue,
               ),
             ),
             const SizedBox(height: 14),
@@ -976,7 +976,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
                   : 'Belum Ada Notifikasi Baru',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: SatriaPlayColors.textPrimary,
+                color: OmnimeColors.textPrimary,
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -988,7 +988,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
                   : 'Pembaruan episode baru dan pengingat jadwal tayang bakal muncul otomatis di sini.',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: SatriaPlayColors.textMuted,
+                color: OmnimeColors.textMuted,
                 fontSize: 12.5,
                 height: 1.45,
               ),
@@ -998,7 +998,7 @@ class _NotificationsEmptyCard extends StatelessWidget {
               FilledButton(
                 onPressed: onReset,
                 style: FilledButton.styleFrom(
-                  backgroundColor: SatriaPlayColors.primaryBlue,
+                  backgroundColor: OmnimeColors.primaryBlue,
                   foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(

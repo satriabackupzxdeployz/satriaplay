@@ -24,11 +24,11 @@ final omnifyDioProvider = Provider<Dio>((ref) {
     final adapter = dio.httpClientAdapter;
     if (adapter is IOHttpClientAdapter) {
       adapter.createHttpClient = () {
-        final client = HttpClient()
-          ..findProxy = (_) => 'DIRECT'
-          ..maxConnectionsPerHost = 12
-          ..idleTimeout = const Duration(seconds: 90)
-          ..connectionTimeout = const Duration(seconds: 15);
+        final client = HttpClient();
+        client.findProxy = (_) => 'DIRECT';
+        client.maxConnectionsPerHost = 12;
+        client.idleTimeout = const Duration(seconds: 90);
+        client.connectionTimeout = const Duration(seconds: 15);
         return client;
       };
     }

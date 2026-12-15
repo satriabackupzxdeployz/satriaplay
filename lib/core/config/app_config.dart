@@ -4,4 +4,8 @@ abstract final class AppConfig {
     'SATRIAPLAY_API_BASE_URL',
     defaultValue: 'https://anime.haidarxd.my.id/api',
   );
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
+  );
 }
